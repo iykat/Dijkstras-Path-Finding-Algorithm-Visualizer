@@ -1,15 +1,24 @@
-import {Check, Link2} from 'lucide-react';
+import {Check, Grid3x3, Link2, Map as MapIcon} from 'lucide-react';
 import {useState} from 'react';
-import {buildShareHash} from '../lib/share';
-import {currentGrid, useBoard} from '../store/board';
-import {Button} from './ui';
+import {Button, Segmented} from './ui';
+
+export type Mode = 'grid' | 'map';
 
 const REPO_URL =
   'https://github.com/iykat/Dijkstras-Path-Finding-Algorithm-Visualizer';
 
+const MODES = [
+  {value: 'grid' as Mode, label: 'Grid', icon: <Grid3x3 className="size-4" />},
+  {
+    value: 'map' as Mode,
+    label: 'City map',
+    icon: <MapIcon className="size-4" />,
+  },
+];
+
 function Logo() {
   return (
-    <svg viewBox="0 0 32 32" className="size-9" aria-hidden>
+    <svg viewBox="0 0 32 32" className="size-9 shrink-0" aria-hidden>
       <rect width="32" height="32" rx="8" className="fill-ink-800" />
       <path
         d="M8 24V14h8V8h8"
@@ -33,12 +42,20 @@ function GitHubIcon() {
   );
 }
 
-export function Header() {
+export function Header({
+  mode,
+  onModeChange,
+  getShareHash,
+}: {
+  mode: Mode;
+  onModeChange: (mode: Mode) => void;
+  /** Builds the URL hash describing what is on screen. */
+  getShareHash: () => string;
+}) {
   const [copied, setCopied] = useState(false);
 
   const share = async () => {
-    const hash = buildShareHash(currentGrid(), useBoard.getState().algorithm);
-    window.history.replaceState(null, '', hash);
+    window.history.replaceState(null, '', getShareHash());
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
@@ -50,37 +67,45 @@ export function Header() {
   };
 
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-ink-800 px-4 py-3 sm:px-6">
-      <div className="flex items-center gap-3">
+    <header className="relative z-20 flex items-center justify-between gap-3 border-b border-ink-800 bg-ink-950/60 px-3 py-2.5 backdrop-blur sm:px-6">
+      <div className="flex min-w-0 items-center gap-3">
         <Logo />
-        <div>
-          <h1 className="text-base leading-tight font-semibold text-white sm:text-lg">
+        <div className="hidden min-w-0 md:block">
+          <h1 className="truncate text-base leading-tight font-semibold text-white">
             Pathfinding Visualizer
           </h1>
-          <p className="hidden text-xs text-ink-400 sm:block">
-            Watch search algorithms explore a grid, step by step.
+          <p className="truncate text-xs text-ink-400">
+            Watch search algorithms find their way.
           </p>
         </div>
+      </div>
+      <div className="w-56 sm:w-64">
+        <Segmented
+          label="View"
+          options={MODES}
+          value={mode}
+          onChange={onModeChange}
+        />
       </div>
       <div className="flex items-center gap-1">
         <Button
           variant="ghost"
           onClick={share}
-          title="Copy a link to this board">
+          title="Copy a link to what's on screen">
           {copied ? (
             <Check className="size-4 text-emerald-400" />
           ) : (
             <Link2 className="size-4" />
           )}
-          <span className="hidden sm:inline">
-            {copied ? 'Link copied' : 'Share board'}
+          <span className="hidden lg:inline">
+            {copied ? 'Link copied' : 'Share'}
           </span>
         </Button>
         <a
           href={REPO_URL}
           target="_blank"
           rel="noreferrer"
-          className="rounded-lg p-2 text-ink-300 transition-colors hover:bg-ink-800 hover:text-white"
+          className="hidden rounded-lg p-2 text-ink-300 transition-colors hover:bg-ink-800 hover:text-white sm:block"
           aria-label="Source code on GitHub">
           <GitHubIcon />
         </a>
