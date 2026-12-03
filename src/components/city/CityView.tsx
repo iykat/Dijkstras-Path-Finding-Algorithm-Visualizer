@@ -10,6 +10,7 @@ import {Button} from '../ui';
 import {CityMap} from './CityMap';
 import {CityPanel} from './CityPanel';
 import {flyAlong} from './flyThrough';
+import {LoadingStatus} from './LoadingStatus';
 
 function useIsDesktop() {
   const query = '(min-width: 1024px)';
@@ -81,6 +82,9 @@ export default function CityView() {
     <div className="flex min-h-0 flex-1 flex-col lg:relative">
       <div className="relative h-[62dvh] shrink-0 lg:absolute lg:inset-0 lg:h-auto">
         <CityMap map={map} onMap={setMap} padding={padding} />
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3 lg:left-[24.5rem]">
+          <LoadingStatus />
+        </div>
       </div>
       <div className="z-10 p-3 lg:absolute lg:right-4 lg:bottom-4 lg:left-[24.5rem] lg:p-0">
         <PlaybackBar store={useCity} busy={loading}>

@@ -6,7 +6,11 @@ import {
   type BBox,
   type LngLat,
 } from '../lib/map/geo';
-import {fetchRoads, type Profile} from '../lib/map/overpass';
+import {
+  fetchRoads,
+  type DownloadProgress,
+  type Profile,
+} from '../lib/map/overpass';
 import {
   buildRoadGraph,
   nearestNode,
@@ -51,6 +55,8 @@ interface CityState extends PlayerState {
   startNode: number;
   endNode: number;
   loading: boolean;
+  /** Live download status while `loading`; `startedAt` is a performance.now() time. */
+  progress: (DownloadProgress & {startedAt: number}) | null;
   error: string | null;
 
   setPoint: (kind: PointKind, position: LngLat) => void;
@@ -61,6 +67,7 @@ interface CityState extends PlayerState {
   play: () => void;
   pause: () => void;
   reset: () => void;
+  cancelLoad: () => void;
 }
 
 /**
@@ -97,6 +104,7 @@ function initialState() {
     startNode: -1,
     endNode: -1,
     loading: false,
+    progress: null,
     error: null,
     ...idleRun,
   };
@@ -165,11 +173,18 @@ export const useCity = create<CityState>()((set, get) => {
     const id = ++loadId;
     abort?.abort();
     abort = new AbortController();
-    set({loading: true, error: null, ...idleRun});
+    const startedAt = performance.now();
+    set({loading: true, error: null, progress: null, ...idleRun});
     const box = boundsAround([start, end], Math.max(500, trip * 0.25));
     try {
-      const data = await fetchRoads(box, profile, abort.signal);
+      const data = await fetchRoads(box, profile, {
+        signal: abort.signal,
+        onProgress: progress => {
+          if (id === loadId) set({progress: {...progress, startedAt}});
+        },
+      });
       if (id !== loadId) return;
+      set({progress: null});
       const graph = buildRoadGraph(data, profile);
       if (graph.size === 0) {
         set({loading: false, error: 'No roads found in this area.'});
@@ -180,6 +195,7 @@ export const useCity = create<CityState>()((set, get) => {
       if (id !== loadId) return;
       set({
         loading: false,
+        progress: null,
         error: error instanceof Error ? error.message : String(error),
       });
     }
@@ -189,7 +205,7 @@ export const useCity = create<CityState>()((set, get) => {
   const invalidate = () => {
     loadId++;
     abort?.abort();
-    return {...idleRun, loading: false, error: null};
+    return {...idleRun, loading: false, progress: null, error: null};
   };
 
   const moveTo = (cursor: number, keepPlaying: boolean) => {
@@ -264,5 +280,6 @@ export const useCity = create<CityState>()((set, get) => {
     },
     reset: () =>
       set({start: null, end: null, picking: 'start', ...invalidate()}),
+    cancelLoad: () => set(invalidate()),
   };
 });

@@ -141,7 +141,6 @@ export function CityPanel({map}: {map: MapLibreMap | null}) {
   const swapPoints = useCity(s => s.swapPoints);
   const reset = useCity(s => s.reset);
   const error = useCity(s => s.error);
-  const loading = useCity(s => s.loading);
   const [locating, setLocating] = useState(false);
 
   const locate = () => {
@@ -203,11 +202,6 @@ export function CityPanel({map}: {map: MapLibreMap | null}) {
           value={profile}
           onChange={setProfile}
         />
-        {loading && (
-          <p className="animate-pulse text-xs text-cyan-300">
-            Downloading the road network from OpenStreetMap…
-          </p>
-        )}
         {error && (
           <p className="flex gap-1.5 rounded-lg bg-rose-400/10 px-3 py-2 text-xs text-rose-300">
             <TriangleAlert className="mt-px size-3.5 shrink-0" />
