@@ -176,3 +176,70 @@ input[type='range']::-webkit-slider-thumb {
 input[type='range']::-moz-range-thumb {
   @apply size-4 rounded-full border-2 border-ink-950 bg-cyan-300 shadow;
 }
+
+/* ---------- City map ---------- */
+
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+.maplibregl-ctrl-group {
+  background: var(--color-ink-850) !important;
+  border: 1px solid var(--color-ink-700);
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--color-ink-700) !important;
+}
+.maplibregl-ctrl-icon {
+  filter: invert(0.85);
+}
+.maplibregl-ctrl-attrib {
+  background: rgb(6 10 22 / 0.7) !important;
+  color: var(--color-ink-300);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-ink-300);
+}
+.maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+.city-marker {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  cursor: grab;
+}
+.city-marker-dot,
+.city-marker-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+}
+.city-marker-dot {
+  inset: 5px;
+  border: 3px solid white;
+  background: var(--marker-color);
+  box-shadow: 0 0 16px var(--marker-color);
+}
+.city-marker-pulse {
+  background: var(--marker-color);
+  opacity: 0.5;
+  animation: marker-pulse 1.8s ease-out infinite;
+}
+.city-marker-start {
+  --marker-color: var(--color-start);
+}
+.city-marker-end {
+  --marker-color: var(--color-end);
+}
+@keyframes marker-pulse {
+  to {
+    scale: 2.4;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-marker-pulse {
+    animation: none;
+  }
+}
