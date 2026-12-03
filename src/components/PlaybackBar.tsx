@@ -60,7 +60,7 @@ export function PlaybackBar({
           variant="ghost"
           className="px-2"
           onClick={() => step(-1)}
-          disabled={cursor === 0}
+          disabled={busy || cursor === 0}
           aria-label="Step back"
           title="Step back (←)">
           <StepBack className="size-4" />
@@ -69,7 +69,7 @@ export function PlaybackBar({
           variant="ghost"
           className="px-2"
           onClick={() => step(1)}
-          disabled={total > 0 && cursor === total}
+          disabled={busy || (total > 0 && cursor === total)}
           aria-label="Step forward"
           title="Step forward (→)">
           <StepForward className="size-4" />
