@@ -1,13 +1,245 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-ink-950: #060a16;
+  --color-ink-900: #0a1022;
+  --color-ink-850: #0e1530;
+  --color-ink-800: #131c3b;
+  --color-ink-700: #1c2750;
+  --color-ink-600: #2a3768;
+  --color-ink-400: #7c87b3;
+  --color-ink-300: #a7b0d4;
+
+  --color-start: #34d399;
+  --color-end: #fb7185;
+  --color-wall: #5b6a8f;
+  --color-weight: #fb923c;
+  --color-frontier: #8b5cf6;
+  --color-visited: #0891b2;
+  --color-path: #facc15;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-ink-950 font-sans text-slate-200 antialiased;
+    background-image:
+      radial-gradient(ellipse at top left, #172554 0%, transparent 45%),
+      radial-gradient(ellipse at bottom right, #2e1065 0%, transparent 40%);
+    background-attachment: fixed;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-cyan-400;
+  }
+}
+
+/* ---------- Board ---------- */
+
+.board {
+  display: grid;
+  gap: 1px;
+  background: var(--color-ink-700);
+  border: 1px solid var(--color-ink-700);
+  touch-action: none;
+  user-select: none;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--color-ink-900);
+  color: var(--color-ink-950);
+}
+
+.cell-wall {
+  background: var(--color-wall);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  animation: wall-in 180ms ease-out;
+}
+
+.cell-weight::after {
+  content: '';
+  width: 38%;
+  height: 38%;
+  border-radius: 2px;
+  rotate: 45deg;
+  background: var(--color-weight);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-weight) 60%, transparent);
+}
+
+.cell-frontier {
+  background: color-mix(
+    in srgb,
+    var(--color-frontier) 45%,
+    var(--color-ink-900)
+  );
+  animation: frontier-in 250ms ease-out;
+}
+
+.cell-visited {
+  background: color-mix(
+    in srgb,
+    var(--color-visited) 55%,
+    var(--color-ink-900)
+  );
+  animation: visit 650ms ease-out;
+}
+
+.cell-path {
+  background: var(--color-path);
+  animation: path-in 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 1;
+}
+.cell-path.cell-weight::after {
+  background: #c2410c;
+  box-shadow: none;
+}
+
+.cell-start,
+.cell-end {
+  z-index: 2;
+  cursor: grab;
+  border-radius: 25%;
+}
+.cell-start {
+  background: var(--color-start);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-start) 70%, transparent);
+}
+.cell-end {
+  background: var(--color-end);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-end) 70%, transparent);
+}
+
+.board[data-dragging] .cell {
+  cursor: grabbing;
+}
+
+@keyframes wall-in {
+  from {
+    scale: 0.4;
+  }
+}
+@keyframes frontier-in {
+  from {
+    scale: 0.3;
+    border-radius: 50%;
+  }
+}
+@keyframes visit {
+  0% {
+    scale: 0.3;
+    border-radius: 50%;
+    background: var(--color-frontier);
+  }
+  50% {
+    background: #3b82f6;
+  }
+  75% {
+    scale: 1.15;
+    background: #22d3ee;
+  }
+}
+@keyframes path-in {
+  from {
+    scale: 0.5;
+    border-radius: 50%;
+  }
+  60% {
+    scale: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    animation: none !important;
+  }
+}
+
+/* ---------- Range input ---------- */
+
+input[type='range'] {
+  @apply h-1.5 cursor-pointer appearance-none rounded-full bg-ink-700;
+  accent-color: var(--color-cyan-400);
+}
+input[type='range']::-webkit-slider-thumb {
+  @apply size-4 appearance-none rounded-full border-2 border-ink-950 bg-cyan-300 shadow;
+}
+input[type='range']::-moz-range-thumb {
+  @apply size-4 rounded-full border-2 border-ink-950 bg-cyan-300 shadow;
+}
+
+/* ---------- City map ---------- */
+
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+.maplibregl-ctrl-group {
+  background: var(--color-ink-850) !important;
+  border: 1px solid var(--color-ink-700);
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--color-ink-700) !important;
+}
+.maplibregl-ctrl-icon {
+  filter: invert(0.85);
+}
+.maplibregl-ctrl-attrib {
+  background: rgb(6 10 22 / 0.7) !important;
+  color: var(--color-ink-300);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-ink-300);
+}
+.maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+.city-marker {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  cursor: grab;
+}
+.city-marker-dot,
+.city-marker-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+}
+.city-marker-dot {
+  inset: 5px;
+  border: 3px solid white;
+  background: var(--marker-color);
+  box-shadow: 0 0 16px var(--marker-color);
+}
+.city-marker-pulse {
+  background: var(--marker-color);
+  opacity: 0.5;
+  animation: marker-pulse 1.8s ease-out infinite;
+}
+.city-marker-start {
+  --marker-color: var(--color-start);
+}
+.city-marker-end {
+  --marker-color: var(--color-end);
+}
+@keyframes marker-pulse {
+  to {
+    scale: 2.4;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-marker-pulse {
+    animation: none;
+  }
 }
